@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d1411" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#edf2ee" media="(prefers-color-scheme: light)">
+<title>Pitch SQL | آزمایشگاه دادهٔ فوتبال</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0d1411;--surface:#151e19;--inset:#101813;--raised:#1d2921;--line:#2c3c32;
+  --text:#f3f7f2;--sub:#acbdb0;--accent:#c8f578;--action:#c8f578;--on-action:#19260d;
+  --tint:#233321;--warn:#ffd19a;--warn-bg:#352719;--shadow:0 12px 35px #0002;
+  --mono:ui-monospace,Consolas,monospace;
+}
+@media(prefers-color-scheme:light){
+  :root{color-scheme:light;--bg:#edf2ee;--surface:#fff;--inset:#f4f7f4;--raised:#e8f0e9;--line:#cfdcd1;
+    --text:#18251d;--sub:#465a4c;--accent:#38621f;--action:#c8f578;--on-action:#19260d;
+    --tint:#e8f1de;--warn:#80501d;--warn-bg:#fff2e3;--shadow:0 12px 35px #1a38200b;}
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:16px/1.65 Vazirmatn,system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}button,summary{cursor:pointer;touch-action:manipulation}button:disabled{cursor:wait}button,summary,textarea{transition:background-color .16s,border-color .16s,color .16s}
+:where(button,textarea,summary,.scroll):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}.mono,kbd{font-family:var(--mono)}
+.wrap{width:min(1200px,calc(100% - 56px));margin-inline:auto}.icon{width:1.2em;height:1.2em;flex:none;vertical-align:middle}.icon-defs{position:absolute;width:0;height:0;overflow:hidden}
+.top{border-bottom:1px solid var(--line);background:var(--surface)}
+.top .wrap,.footer .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top .wrap{min-height:72px}.brand{display:flex;align-items:center;gap:11px;white-space:nowrap}
+.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--action);color:var(--on-action)}.brand-mark svg{width:23px;height:23px}
+.brand-name{font:800 22px/1 system-ui,sans-serif;letter-spacing:-.065em}.brand-name strong{color:var(--accent)}
+.controls{display:flex;align-items:center;gap:12px}.status,.state{display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid var(--line);padding:4px 10px;background:var(--tint);font-size:12px;font-weight:650;line-height:1.5}
+.status::before,.state::before{content:'';width:6px;height:6px;flex:none;border-radius:50%;background:var(--accent)}
+.status.setup,.state.error{color:var(--warn);background:var(--warn-bg)}.status.setup::before,.state.error::before{background:currentColor}
+.switch,.quiet{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--inset);border-radius:10px;padding:7px 12px;min-height:44px;font-size:13px;font-weight:700}
+.switch:hover,.quiet:hover,.sample:hover{border-color:var(--accent);background:var(--tint)}
+main.wrap{flex:1;padding-block:28px 32px}
+.hero{isolation:isolate;overflow:hidden;position:relative;display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);align-items:center;gap:28px;padding:clamp(24px,4vw,52px);border:1px solid #395443;border-radius:26px;min-height:318px;background:radial-gradient(ellipse at var(--glow,16%) 45%,#224938 0,transparent 64%),#12241b;color:#f4f8ef;box-shadow:var(--shadow)}
+[dir=ltr] .hero{--glow:84%}.hero::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#d3efcf05 0 1px,transparent 1px 42px),repeating-linear-gradient(0deg,#d3efcf05 0 1px,transparent 1px 42px);mask-image:linear-gradient(to bottom,#000,transparent 110%);pointer-events:none}
+.hero-copy{min-width:0;display:grid;justify-items:start;gap:14px}.eyebrow{color:#c8f578;display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.1em}.eyebrow::before{content:'';width:24px;height:2px;border-radius:3px;background:currentColor}
+.hero h1{font-size:clamp(32px,4.7vw,62px);line-height:1.17;font-weight:850;letter-spacing:-.045em}.hero h1 span,.hero h1 em{display:block}.hero h1 em{color:#c8f578;font-style:normal}[lang=fa] .hero h1,[lang=fa] .eyebrow{letter-spacing:normal}
+.hero p{max-width:44ch;color:#d0e1d5;font-size:clamp(14px,1.45vw,16px)}
+.season{display:flex;align-items:center;gap:7px;border:1px solid #53705a;background:#12241b;color:#e0eee1;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:650}.season .icon{color:#c8f578}
+.hero-visual{min-width:0;position:relative;justify-self:stretch;align-self:center;direction:ltr;color:#b8d6bf}
+.board{background:#102820;border:1px solid #4a6d57;border-radius:16px;padding:9px;box-shadow:0 16px 28px #050e0890;transform:rotate(-3deg);width:min(100%,420px);margin-inline:auto}
+.board-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 5px 9px;font:10px/1.2 var(--mono);letter-spacing:.10em;color:#c6dbca}.board-lights{display:flex;gap:4px}.board-lights i{width:5px;height:5px;border-radius:50%;background:#759683}.board-lights i:first-child{background:#c8f578}.pitch{display:block;width:100%;height:auto;border-radius:8px}
+.visual-stamp{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);display:flex;align-items:center;gap:7px;white-space:nowrap;border:1px solid #6d8b72;border-radius:8px;background:#172e23;color:#e1eee1;padding:6px 9px;box-shadow:0 7px 15px #07140faa;font:10px/1.3 var(--mono);letter-spacing:.055em}.visual-stamp .icon{color:#c8f578}
+.workspace{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start;margin-top:22px}
+.panel{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:21px;padding:clamp(16px,2.15vw,27px);box-shadow:var(--shadow)}
+.section-head{display:flex;align-items:center;gap:10px;min-width:0}.section-no{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--tint);color:var(--accent);font:700 12px var(--mono)}
+h2{font-size:clamp(18px,2vw,23px);line-height:1.35;font-weight:800}h3{font-size:14px;font-weight:800}.muted{color:var(--sub);font-size:13px}
+form{margin-top:19px}.question-label{display:block;margin-bottom:7px;font-weight:650}.input{display:block;background:var(--inset);border:1px solid var(--line);border-radius:13px;width:100%;min-height:105px;padding:13px;resize:vertical;line-height:1.75}.input:hover{border-color:var(--sub)}textarea::placeholder{color:var(--sub);opacity:1}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin-block:10px 19px}.actions-meta{display:flex;gap:8px;align-items:center}.shortcut{border:1px solid var(--line);border-radius:5px;background:var(--inset);padding:2px 5px;font:11px/1.3 var(--mono);color:var(--sub);white-space:nowrap}
+.run{justify-content:center;border:1px solid transparent;background:var(--action);color:var(--on-action);border-radius:10px;padding:8px 13px;min-height:44px;font-weight:850;display:inline-flex;align-items:center;gap:8px;box-shadow:0 3px 10px #0002}.run:hover:not(:disabled){background:#dbffa3}.run:disabled{opacity:.72}.run .icon{width:17px;height:17px}[dir=rtl] .run .icon{transform:scaleX(-1)}
+.examples-head{display:flex;align-items:center;gap:7px}.examples-head .icon,.scope .icon{color:var(--accent)}.samples{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.sample{background:var(--raised);border:1px solid var(--line);padding:6px 10px;min-height:44px;border-radius:9px;text-align:start;font-size:13px;font-weight:650;line-height:1.45;max-width:100%;overflow-wrap:anywhere}
+.note{font-size:12px;color:var(--sub);margin-top:8px}.note b{color:var(--warn)}.scope{display:flex;align-items:center;gap:7px;padding-block-start:13px;margin-top:14px;border-top:1px solid var(--line)}
+.output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.state{color:var(--sub)}.state.idle{background:var(--inset)}.state.idle::before{background:var(--sub)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;min-height:324px;margin-top:17px;padding:24px 14px;border:1px dashed var(--line);border-radius:15px;background:radial-gradient(ellipse at 50% 0,var(--raised),transparent 77%),var(--inset)}
+.empty-mark{display:grid;place-items:center;width:65px;height:65px;border:1px solid var(--line);border-radius:20px;background:var(--tint);color:var(--accent);margin-bottom:7px;box-shadow:0 0 0 6px var(--inset)}.empty-mark svg{width:32px;height:32px}.empty strong{font-size:18px}.empty p{max-width:37ch}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;margin-top:12px;color:var(--sub);font:11px/1.5 var(--mono)}.flow span{padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}.flow i{font-style:normal;color:var(--accent)}
+.answer{margin-top:17px}.message{padding:12px 13px;border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:10px;background:var(--inset);overflow-wrap:anywhere}.message.error{border-inline-start-color:var(--warn);background:var(--warn-bg)}
+.output[aria-busy=true] .state::before{animation:pulse 1.2s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.25}}
+.result-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.scroll{border:1px solid var(--line);border-radius:11px;overflow:auto;margin-top:10px;max-height:326px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:start;padding:9px 11px;border-bottom:1px solid var(--line);min-width:75px;max-width:33ch;overflow-wrap:anywhere}thead th{position:sticky;top:0;background:var(--raised);font-weight:750}tbody tr:last-child td{border:0}tbody tr:nth-child(even){background:var(--inset)}
+.barlist{display:grid;gap:8px;padding:12px;background:var(--inset);border:1px solid var(--line);border-radius:12px;margin-top:10px}.barrow{display:grid;grid-template-columns:minmax(70px,1fr) minmax(55px,1.3fr) auto;align-items:center;gap:8px;font-size:13px}.barrow span{overflow-wrap:anywhere}.barrow meter{width:100%;height:14px}.barrow meter::-webkit-meter-optimum-value{background:var(--accent)}.barrow meter::-moz-meter-bar{background:var(--accent)}
+.tabs{margin-top:14px;display:grid;gap:7px}details{border:1px solid var(--line);border-radius:10px;background:var(--inset)}summary{display:flex;align-items:center;gap:9px;min-height:44px;padding-inline:11px;cursor:pointer;font-size:14px;font-weight:750;list-style:none}summary:hover{color:var(--accent)}summary::-webkit-details-marker{display:none}summary::before{content:'+';color:var(--accent);font-family:var(--mono);width:13px}details[open] summary::before{content:'−'}
+.detail-tools:not(:has(button:not([hidden]),span)){display:none}.detail-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 9px 8px}.trace{display:grid;grid-template-columns:minmax(86px,.6fr) minmax(0,1.4fr);font-size:13px;margin:0 9px 9px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.trace dt,.trace dd{margin:0;padding:7px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.trace dt{color:var(--sub);background:var(--raised)}.trace dt:last-of-type,.trace dd:last-of-type{border:0}pre{margin:0 9px 9px;padding:11px;overflow:auto;max-height:230px;background:var(--surface);border:1px solid var(--line);border-radius:8px;text-align:start;font:13px/1.65 var(--mono);color:var(--text)}
+.footer{color:var(--sub);border-top:1px solid var(--line);padding-block:13px;font-size:12px}.footer .wrap{flex-wrap:wrap}.footer-source{display:flex;align-items:center;gap:7px}.footer-source .icon{color:var(--accent)}
+@media(max-width:900px){.hero{gap:22px}.wrap{width:calc(100% - 36px)}.workspace{gap:14px}.empty{min-height:290px}.shortcut{display:none}}
+@media(max-width:700px){main.wrap{padding-block:15px 22px}.wrap{width:calc(100% - 28px)}.top .wrap{min-height:62px}.hero{grid-template-columns:1fr;gap:19px;padding:22px;min-height:0;border-radius:19px}.hero-copy{gap:10px}.hero h1{font-size:clamp(30px,7.8vw,48px)}.hero-visual{margin:0 auto 6px;width:min(90%,330px)}.workspace{grid-template-columns:minmax(0,1fr);margin-top:14px}.panel{border-radius:17px}.empty{min-height:205px}.brand-name{font-size:20px}.brand-mark{width:33px;height:33px}.controls,.brand{gap:7px}}
+@media(max-width:370px){.status{padding-inline:6px;font-size:10px}.switch{padding-inline:8px}.switch .icon{display:none}.hero{padding:17px}.hero-visual{width:96%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <symbol id="i-pitch" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="1.5"/><path d="M12 5v14M2.5 9.5h4v5h-4m19-5h-4v5h4"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 11h16"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5m-1-13-4 16"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m11 3 2.5 6.5L20 12l-6.5 2.5L11 21l-2.5-6.5L2 12l6.5-2.5L11 3Zm8 1v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-data" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 16v-2m4 2v-4m4 4v-3"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <div class="wrap">
+    <div class="brand" dir="ltr"><span class="brand-mark"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#i-pitch"/></svg></span><span class="brand-name">Pitch<strong>SQL</strong></span></div>
+    <div class="controls"><span class="status" id="status" aria-live="polite" hidden></span><button class="switch" id="lang" type="button" lang="en"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#i-globe"/></svg><span id="langtext">English</span></button></div>
+  </div>
+</header>
+<main class="wrap">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <span class="eyebrow" data-k="eyebrow">آزمایشگاه دادهٔ فوتبال</span>
+    <h1 id="hero-title"><span data-k="headline">سؤال فوتبالی،</span><em data-k="headlineAccent">پاسخ مستند.</em></h1>
+    <p data-k="subtitle">سؤالت را به فارسی یا انگلیسی بپرس؛ نتیجه را کنار SQL و گزارشِ اجرای آن ببین.</p>
+    <span class="season"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><use href="#i-calendar"/></svg><span data-k="season">لیگ برتر ایران · فصل ۱۴۰۵–۰۶ · تا هفتهٔ ۱۱</span></span>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <div class="board">
+      <div class="board-head"><span>PITCH / DATA LAB</span><span class="board-lights"><i></i><i></i><i></i></span></div>
+      <svg class="pitch" viewBox="0 0 420 223" fill="none">
+        <defs>
+          <pattern id="pitch-stripe" width="76" height="223" patternUnits="userSpaceOnUse"><rect width="38" height="223" fill="#3d775a" opacity=".30"/></pattern>
+          <marker id="pitch-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="m0 0 10 5-10 5 2-5Z" fill="#c8f578"/></marker>
+        </defs>
+        <rect width="420" height="223" rx="8" fill="#183f31"/>
+        <rect x="16" y="16" width="388" height="191" rx="3" fill="url(#pitch-stripe)"/>
+        <g stroke="#a6c6ad" stroke-opacity=".65" stroke-width="1.3">
+          <rect x="16" y="16" width="388" height="191" rx="3"/>
+          <path d="M210 16v191M16 54h63v115H16m388-115h-63v115h63M16 88h25v47H16m388-47h-25v47h25M79 87a32 32 0 0 1 0 49m262-49a32 32 0 0 0 0 49"/>
+          <circle cx="210" cy="111.5" r="32"/>
+          <path d="M16 17a9 9 0 0 0 9 8m-9 181a9 9 0 0 1 9-8m379-181a9 9 0 0 1-9 8m9 181a9 9 0 0 0-9-8"/>
+        </g>
+        <g fill="#b0ccb4"><circle cx="210" cy="111.5" r="2"/><circle cx="60" cy="111.5" r="2"/><circle cx="360" cy="111.5" r="2"/></g>
+        <g stroke="#c8f578" stroke-width="1.75" stroke-dasharray="4 4" marker-end="url(#pitch-arrow)"><path d="M117 143Q157 108 198 115"/><path d="M218 109Q248 66 285 59"/><path d="M303 59Q341 68 358 102"/></g>
+        <g fill="#c8f578" stroke="#274437" stroke-width="2"><circle cx="110" cy="150" r="7"/><circle cx="210" cy="115" r="7"/><circle cx="294" cy="58" r="7"/></g>
+        <g stroke="#c8f578"><circle cx="360" cy="112" r="9"/><path d="M356 112h8m-4-4v8"/></g>
+        <g fill="#89ac96" stroke="#183f31" stroke-width="2"><circle cx="118" cy="69" r="5"/><circle cx="155" cy="99" r="5"/><circle cx="246" cy="150" r="5"/><circle cx="300" cy="143" r="5"/><circle cx="321" cy="105" r="5"/></g>
+      </svg>
+    </div>
+    <span class="visual-stamp"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.6"><use href="#i-code"/></svg>TEXT → SQL → DATA</span>
+  </div>
+</section>
+<div class="workspace">
+<section class="panel" aria-labelledby="input-title">
+  <div class="section-head"><span class="section-no" aria-hidden="true">01</span><h2 id="input-title" data-k="ask">سؤالت را بنویس</h2></div>
+  <form id="form">
+    <label class="muted question-label" for="question" data-k="label">سؤال فوتبالی</label>
+    <textarea class="input" id="question" dir="auto" minlength="2" maxlength="700" required placeholder="مثلاً: کدام تیم صدرنشین جدول است؟"></textarea>
+    <div class="actions"><button class="run" type="submit" id="run" aria-keyshortcuts="Control+Enter Meta+Enter"><span id="runtext">پرسیدن</span><svg class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><use href="#i-arrow"/></svg></button><div class="actions-meta" dir="ltr"><kbd class="shortcut" id="shortcut" aria-hidden="true">Ctrl ↵</kbd><span id="count" class="muted mono" aria-hidden="true">۰ / ۷۰۰</span></div></div>
+  </form>
+  <div class="examples-head"><svg class="icon" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><use href="#i-spark"/></svg><h3 data-k="examples">نمونه‌ سؤال‌ها</h3></div>
+  <div class="samples" id="samples"></div><p class="note" data-k="examplesHint">با انتخاب نمونه، متن سؤال در کادر قرار می‌گیرد.</p>
+  <p class="scope muted"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#i-lock"/></svg><span data-k="scope">داده‌ها زنده نیستند و پایگاه فقط‌خواندنی است.</span></p>
+  <p class="note" id="setup" hidden><b dir="ltr">LLM_API_KEY</b> · <span data-k="setup">مدل را در فایل محلی ‎.env تنظیم کن؛ راهنما در README است.</span></p>
+</section>
+<section class="panel output" aria-labelledby="output-title" id="output" aria-busy="false">
+  <div class="output-head"><div class="section-head"><span class="section-no" aria-hidden="true">02</span><h2 id="output-title" data-k="result">پاسخ و جزئیات اجرا</h2></div><span class="state idle" id="badge">آمادهٔ سؤال</span></div>
+  <div class="empty" id="empty">
+    <span class="empty-mark"><svg class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.4" aria-hidden="true"><use href="#i-data"/></svg></span>
+    <strong data-k="emptyTitle">نتیجه اینجا نمایش داده می‌شود</strong><p class="muted" data-k="emptyHint">یک سؤال بنویس یا از نمونه‌ها شروع کن.</p>
+    <div class="flow" dir="ltr" aria-hidden="true"><span>SQL</span><i>→</i><span>SQLite</span><i>→</i><span data-k="resultChip">نتیجه</span></div>
+  </div>
+  <div class="answer" id="answer" hidden><p class="message" id="message" role="status" aria-live="polite"></p><div class="samples" id="suggestions" hidden></div>
+    <div id="resultdata" hidden><div class="result-meta"><span class="muted" id="rows"></span><button class="quiet" type="button" id="chartbutton" aria-expanded="false" aria-controls="chart" hidden>مقایسهٔ دیداری</button></div><div class="barlist" id="chart" hidden></div><div class="scroll" id="tablebox" role="region" tabindex="0" aria-labelledby="output-title"><table id="table"></table></div></div>
+    <div class="tabs" id="tabs" hidden><details id="sqldetails"><summary data-k="sql">SQL پرس‌وجو</summary><div class="detail-tools"><button class="quiet" type="button" id="copy" hidden data-k="copy">کپی SQL</button></div><pre id="sqltext"></pre></details><details id="tracedetails"><summary data-k="trace">تریس و مراحل اجرا</summary><div class="detail-tools"><span class="muted" data-k="traceHint">تصمیم، اعتبارسنجی و اجرای SQL</span><button class="quiet" type="button" id="export" data-k="download">دانلود JSON</button></div><dl class="trace" id="trace"></dl></details></div>
+  </div>
+</section>
+</div>
+</main>
+<footer class="footer"><div class="wrap"><span class="footer-source"><svg class="icon" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><use href="#i-db"/></svg><span data-k="source">منبع داده: ورزش۳</span></span><span class="mono" dir="ltr">PitchSQL / Text → SQL → SQLite</span></div></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const tr = {
+  fa:{eyebrow:'آزمایشگاه دادهٔ فوتبال',title:'از زمین فوتبال تا جوابِ قابل بررسی',subtitle:'سؤالت را به فارسی یا انگلیسی بپرس؛ نتیجه را کنار SQL و گزارشِ اجرای آن ببین.',season:'لیگ برتر ایران · فصل ۱۴۰۵–۰۶ · تا هفتهٔ ۱۱',ask:'سوالت را بنویس',label:'سؤال فوتبالی',placeholder:'مثلاً: کدام تیم صدرنشین جدول است؟',send:'پرسیدن',waiting:'در حال بررسی سؤال…',examples:'نمونه سؤال',examplesHint:'انتخاب هر نمونه فقط متن سؤال را پر می‌کند.',scope:'داده‌ها زنده نیستند و پایگاه فقط‌خواندنی است.',setup:'تنظیم مدل در فایل محلی ‎.env؛ راهنما در README.',result:'پاسخ و ردگیری',idle:'آمادهٔ سؤال',emptyTitle:'نتیجه اینجا نمایش داده می‌شود',emptyHint:'یک سؤال بنویس یا از نمونه‌ها شروع کن.',sql:'SQL پرس‌وجو',trace:'تریس و مراحل اجرا',traceHint:'تصمیم، اعتبارسنجی و اجرای SQL',copy:'کپی SQL',copied:'کپی شد',copyFail:'SQL را دستی انتخاب و کپی کن',download:'دانلود JSON',source:'منبع: عکس‌برداری داده‌های لیگ از ورزش۳',ready:'مدل تنظیم شده',notReady:'مدل تنظیم نشده',connection:'ارتباط با سرور برقرار نشد. دوباره امتحان کن.',busy:'سرور مشغول است. کمی بعد دوباره امتحان کن.',invalid:'لطفاً یک سؤال بین ۲ تا ۷۰۰ نویسه وارد کن.',failed:'خطا',answer_from_query:'اجرا شد',ask_clarifying_question:'نیاز به توضیح',refuse_write:'فقط‌خواندنی',refuse_out_of_scope:'خارج از محدوده',noSql:'این درخواست SQL قابل نمایش ندارد.',row:'ردیف',limited:'نمایش محدود شده',chart:'مقایسهٔ دیداری',hideChart:'بستن مقایسه',fields:['تصمیم','برداشت از سؤال','جدول‌ها و نماها','ستون‌های خوانده‌شده','اعتبارسنجی','اجرای آزمایشی','اجرا','تماس با پایگاه','تعداد ردیف','زمان SQL','پلن SQLite','تلاش‌ها'],passed:'موفق',not_run:'انجام نشد',yes:'بله',no:'خیر',dash:'—',examplesList:[['صدرنشین لیگ','جدول لیگ را چه تیمی صدرنشین است؟'],['۵ گلزن برتر','۵ گلزن برتر لیگ با نام تیمشان چه کسانی هستند؟'],['دربی تهران','نتیجهٔ دربی استقلال و پرسپولیس چه شد؟'],['کلین‌شیت','کدام دروازه‌بان‌ها بیشترین کلین‌شیت را دارند؟']]},
+  en:{eyebrow:'FOOTBALL DATA LAB',title:'Football questions. Verifiable answers.',subtitle:'Ask in English or Persian. Inspect the result, its SQL, and how the database ran it.',season:'Iran Pro League · 2026–27 · Through week 11',ask:'Ask a question',label:'Football question',placeholder:'For example: Who is top of the league table?',send:'Run question',waiting:'Checking your question…',examples:'Try an example',examplesHint:'An example fills the box without running a query.',scope:'This snapshot is not live. The database is read-only.',setup:'Configure the model in your local .env file; see README.',result:'Answer & trace',idle:'Ready for a question',emptyTitle:'The result appears here',emptyHint:'Type a football question or try an example.',sql:'Query SQL',trace:'Execution trace',traceHint:'Decision, validation and execution',copy:'Copy SQL',copied:'Copied',copyFail:'Select and copy the SQL manually',download:'Download JSON',source:'Source: Varzesh3 league snapshot',ready:'Model configured',notReady:'Model not configured',connection:'Could not reach the server. Please try again.',busy:'The server is busy. Please try again shortly.',invalid:'Enter a question of 2 to 700 characters.',failed:'Error',answer_from_query:'Executed',ask_clarifying_question:'Needs clarification',refuse_write:'Read only',refuse_out_of_scope:'Out of scope',noSql:'There is no SQL to show for this request.',row:'rows',limited:'display capped',chart:'Compare visually',hideChart:'Hide comparison',fields:['Decision','Intent','Tables and views','Columns read','Validation','Dry run','Execution','Database accessed','Row count','SQL time','SQLite plan','Attempts'],passed:'Passed',not_run:'Not run',yes:'Yes',no:'No',dash:'—',examplesList:[['League leader','Who is top of the league table?'],['Top 5 scorers','Who are the top 5 scorers and their teams?'],['Tehran derby','What was the score of the Tehran derby?'],['Clean sheets','Which goalkeepers have the most clean sheets?']]}
+};
+const visualCopy={
+  fa:{headline:'سؤال فوتبالی،',headlineAccent:'پاسخ مستند.',ask:'سؤالت را بنویس',examples:'نمونه‌ سؤال‌ها',examplesHint:'با انتخاب نمونه، متن سؤال در کادر قرار می‌گیرد.',result:'پاسخ و جزئیات اجرا',source:'منبع داده: ورزش۳',resultChip:'نتیجه',setup:'مدل را در فایل محلی ‎.env تنظیم کن؛ راهنما در README است.'},
+  en:{headline:'Football questions.',headlineAccent:'Answers you can check.',result:'Answer & execution trace',resultChip:'Result'}
+};
+for(const code of Object.keys(tr)) Object.assign(tr[code],visualCopy[code]);
+const columnsFa={team:'تیم',points:'امتیاز',played:'بازی',goal_diff:'تفاضل گل',player:'بازیکن',scorer:'گلزن',goals:'گل',player_name:'بازیکن',team_name:'تیم',clean_sheets:'کلین‌شیت',home_points:'امتیاز خانگی',referee:'داور',round:'هفته',match_date:'تاریخ بازی',home_team:'میزبان',away_team:'میهمان',home_goals:'گل میزبان',away_goals:'گل میهمان',minutes:'دقیقه',coach:'سرمربی',yellow_cards:'کارت زرد',total_minutes:'مجموع دقایق',decision:'تصمیم',count:'تعداد'};
+let lang='fa', available=null, running=false, last=null, issue=null, submittedLang='fa', sentQuestion='';
+const t=()=>tr[lang], num=v=>new Intl.NumberFormat(lang==='fa'?'fa-IR':'en',{maximumFractionDigits:10}).format(v);
+const el=(tag, text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
+const show=(id,enabled)=>{$(id).hidden=!enabled;};
+const col=c=>lang==='fa'?(columnsFa[c]||c):c.replace(/_/g,' ');
+function sample(label, text){const b=el('button',label);b.type='button';b.className='sample';b.dir='auto';b.addEventListener('click',()=>{$('question').value=text;updateCount();$('question').focus();});return b;}
+function updateCount(){$('count').textContent=`${num($('question').value.length)} / ${num(700)}`;}
+function ui(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ for(const n of document.querySelectorAll('[data-k]')) n.textContent=t()[n.dataset.k];
+ $('langtext').textContent=lang==='fa'?'English':'فارسی';$('lang').lang=lang==='fa'?'en':'fa';
+ document.title=lang==='fa'?'PitchSQL | آزمایشگاه دادهٔ فوتبال':'PitchSQL | Football Data Lab';
+ $('question').placeholder=t().placeholder;$('samples').replaceChildren(...t().examplesList.map(([a,b])=>sample(a,b)));
+ show('status',available!==null);show('setup',available===false);$('status').classList.toggle('setup',available===false);$('status').textContent=available?t().ready:t().notReady;
+ updateCount();render();
+}
+function renderChart(cols, rows){
+ const b=$('chartbutton');show('chart',false);b.setAttribute('aria-expanded','false');b.textContent=t().chart;$('chart').replaceChildren();
+ const names=cols.findIndex((_,i)=>rows.every(r=>typeof r[i]==='string'&&r[i].length<=100));
+ const metric=cols.findIndex((c,i)=>!/id$|round|year|date/i.test(c)&&rows.every(r=>typeof r[i]==='number'&&r[i]>=0));
+ const can=names>=0&&metric>=0&&rows.length>=2&&rows.length<=12;
+ show('chartbutton',can);if(!can)return;
+ const values=rows.map(r=>r[metric]);const max=Math.max(1,...values);const key=el('h3',col(cols[metric]));key.dir='auto';$('chart').append(key);
+ for(const r of rows){const line=el('div');line.className='barrow';const name=el('span',r[names]);name.dir='auto';const meter=el('meter');meter.min=0; meter.max=max;meter.value=r[metric];meter.setAttribute('aria-label',r[names]+' — '+col(cols[metric]));line.append(name,meter,el('bdi',num(r[metric])));$('chart').append(line);}
+}
+function renderTable(cols,rows){
+ const table=$('table');table.replaceChildren();const head=table.createTHead().insertRow();
+ for(const key of cols){const th=el('th',col(key));th.scope='col';th.dir='auto';head.append(th);}
+ const body=table.createTBody();for(const row of rows){const tr=body.insertRow();for(const value of row){const td=tr.insertCell();td.append(el('bdi',value===null?t().dash:typeof value==='number'?num(value):String(value)));}}
+ renderChart(cols,rows);
+}
+function render(){
+ const L=t(), active=running||last||issue;$('run').disabled=running;$('runtext').textContent=running?L.waiting:L.send;$('output').setAttribute('aria-busy',String(running));
+ show('empty',!active);show('answer',!!active);show('tabs',!!last&&!running);show('suggestions',false);show('resultdata',false);
+ const isError=!!issue||last?.status==='error';
+ const badge=$('badge');badge.classList.toggle('idle',!active);badge.classList.toggle('error',isError);badge.textContent=running?L.waiting:isError?L.failed:last?L[last.action]||L.failed:L.idle;
+ const msg=$('message');msg.classList.toggle('error',isError);msg.dir='auto';msg.lang=running||issue?lang:submittedLang;msg.textContent=running?L.waiting:issue?L[issue]:last?.message||'';
+ if(running||!last)return;
+ if(last.suggestions.length){$('suggestions').replaceChildren(...last.suggestions.map(q=>sample(q,q)));show('suggestions',true);}
+ if(last.rows.length){show('resultdata',true);$('rows').textContent=num(last.rows.length)+' '+L.row+(last.trace.truncated?' · '+L.limited:'');renderTable(last.columns,last.rows);}
+ const trace=last.trace, v=flag=>L[flag]||flag;
+ $('sqltext').textContent=trace.sql||L.noSql;$('sqltext').dir=trace.sql?'ltr':lang==='fa'?'rtl':'ltr';show('copy',!!trace.sql);
+ const cells=[last.action,trace.intent,trace.tables.join(', '),trace.columns.join(', '),v(trace.validation),v(trace.dry_run),v(trace.execution),trace.database_touched?L.yes:L.no,num(trace.row_count),trace.elapsed_ms===null?null:num(trace.elapsed_ms)+' ms',trace.plan.join(' · '),trace.attempts.map(a=>a.attempt+'. '+a.stage+': '+a.detail).join(' | ')];
+ $('trace').replaceChildren(...cells.flatMap((val,i)=>{const dd=el('dd',val??L.dash);if(!val&&val!==0)dd.textContent=L.dash;dd.dir='auto';return [el('dt',L.fields[i]),dd];}));
+}
+$('lang').addEventListener('click',()=>{lang=lang==='fa'?'en':'fa';ui();});$('question').addEventListener('input',updateCount);
+if(/Mac/i.test(navigator.platform)) $('shortcut').textContent='⌘ ↵';
+$('question').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();if(!running) $('form').requestSubmit();}
+});
+$('form').addEventListener('submit',async e=>{
+ e.preventDefault();if(running)return;const question=$('question').value.trim();last=null;issue=null;
+ if(question.length<2){issue='invalid';render();return;}
+ sentQuestion=question;submittedLang=lang;running=true;$('sqldetails').open=false;$('tracedetails').open=false;render();
+ try{const response=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,lang:submittedLang}),signal:AbortSignal.timeout(50000)});
+ if(!response.ok){issue=response.status===503?'busy':response.status===422?'invalid':'connection';return;}
+ last=await response.json();$('sqldetails').open=!!last.trace.sql&&last.status==='ok';$('tracedetails').open=last.status==='error';}
+ catch{issue='connection';}finally{running=false;render();}
+});
+$('chartbutton').addEventListener('click',()=>{const showChart=$('chart').hidden;show('chart',showChart);$('chartbutton').textContent=showChart?t().hideChart:t().chart;$('chartbutton').setAttribute('aria-expanded',String(showChart));});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last.trace.sql);$('copy').textContent=t().copied;}catch{$('copy').textContent=t().copyFail;}setTimeout(()=>{$('copy').textContent=t().copy;},1600);});
+$('export').addEventListener('click',()=>{if(!last)return;const url=URL.createObjectURL(new Blob([JSON.stringify({question:sentQuestion,lang:submittedLang,...last},null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='pitchsql-trace.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+ui();fetch('/healthz').then(r=>r.ok?r.json():null).then(data=>{if(data){available=data.model_configured;ui();}}).catch(()=>{});
+</script>
+</body>
+</html>
